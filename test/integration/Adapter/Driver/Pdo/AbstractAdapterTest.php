@@ -72,5 +72,6 @@ abstract class AbstractAdapterTest extends TestCase
         return $this->getHostname() !== 'localhost';
     }
 
+    /** @return string|false */
     abstract protected function getHostname();
 }

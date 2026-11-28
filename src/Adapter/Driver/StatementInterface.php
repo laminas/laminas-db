@@ -18,6 +18,7 @@ interface StatementInterface extends StatementContainerInterface
      * Prepare sql
      *
      * @param string $sql
+     * @return $this|void
      */
     public function prepare($sql = null);
 

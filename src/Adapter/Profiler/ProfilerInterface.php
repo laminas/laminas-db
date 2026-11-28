@@ -12,5 +12,6 @@ interface ProfilerInterface
      */
     public function profilerStart($target);
 
+    /** @return mixed */
     public function profilerFinish();
 }
