@@ -22,8 +22,6 @@ class PlatformTest extends TestCase
 
         $reflectionMethod = new ReflectionMethod($platform, 'resolvePlatform');
 
-        $reflectionMethod->setAccessible(true);
-
         self::assertEquals($adapter->getPlatform(), $reflectionMethod->invoke($platform, null));
     }
 
@@ -32,8 +30,6 @@ class PlatformTest extends TestCase
         $platform = new Platform($this->resolveAdapter('sql92'));
 
         $reflectionMethod = new ReflectionMethod($platform, 'resolvePlatformName');
-
-        $reflectionMethod->setAccessible(true);
 
         self::assertEquals('mysql', $reflectionMethod->invoke($platform, new TestAsset\TrustingMysqlPlatform()));
         self::assertEquals('sqlserver', $reflectionMethod->invoke(
@@ -51,13 +47,10 @@ class PlatformTest extends TestCase
     {
         $adapter            = $this->resolveAdapter('sql92');
         $reflectionProperty = new ReflectionProperty($adapter, 'platform');
-        $reflectionProperty->setAccessible(true);
         $reflectionProperty->setValue($adapter, null);
 
         $platform         = new Platform($adapter);
         $reflectionMethod = new ReflectionMethod($platform, 'resolvePlatform');
-
-        $reflectionMethod->setAccessible(true);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('$this->defaultPlatform was not set');
@@ -72,13 +65,10 @@ class PlatformTest extends TestCase
     {
         $adapter            = $this->resolveAdapter('sql92');
         $reflectionProperty = new ReflectionProperty($adapter, 'platform');
-        $reflectionProperty->setAccessible(true);
         $reflectionProperty->setValue($adapter, null);
 
         $platform         = new Platform($adapter);
         $reflectionMethod = new ReflectionMethod($platform, 'resolvePlatform');
-
-        $reflectionMethod->setAccessible(true);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('$this->defaultPlatform was not set');

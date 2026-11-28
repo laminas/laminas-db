@@ -175,7 +175,6 @@ class AbstractSqlTest extends TestCase
         $namedParameterPrefix = null
     ) {
         $method = new ReflectionMethod($this->abstractSql, 'processExpression');
-        $method->setAccessible(true);
         return $method->invoke(
             $this->abstractSql,
             $expression,
