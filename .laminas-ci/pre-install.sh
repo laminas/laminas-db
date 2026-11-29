@@ -41,7 +41,9 @@ if [[ "${PHP_VERSION}" == "8.6" ]]; then
 else
   echo "Installing sqlsrv for PHP ${PHP_VERSION} via apt"
   apt-get update -qq
-  apt-get install -yqq "php${PHP_VERSION}-sqlsrv"
+  DEBIAN_FRONTEND=noninteractive apt-get install -yqq \
+    -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" \
+    "php${PHP_VERSION}-sqlsrv"
 fi
 
 "php${PHP_VERSION}" -m | grep -qi '^sqlsrv$' || { echo "sqlsrv extension failed to install"; exit 1; }
