@@ -32,4 +32,14 @@
         <exclude-pattern>src/Adapter/AdapterServiceFactory.php</exclude-pattern>
         <exclude-pattern>src/Adapter/AdapterAbstractServiceFactory.php</exclude-pattern>
     </rule>
+    <!-- Interface signatures/docblocks are intentionally left untouched to avoid BC breaks -->
+    <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingAnyTypeHint">
+        <exclude-pattern>src/Adapter/Driver/StatementInterface.php</exclude-pattern>
+        <exclude-pattern>src/Adapter/Profiler/ProfilerInterface.php</exclude-pattern>
+        <exclude-pattern>src/RowGateway/RowGatewayInterface.php</exclude-pattern>
+        <exclude-pattern>src/Sql/Ddl/Constraint/ConstraintInterface.php</exclude-pattern>
+    </rule>
+    <rule ref="SlevomatCodingStandard.TypeHints.ParameterTypeHint.UselessAnnotation">
+        <exclude-pattern>src/Adapter/Platform/PlatformInterface.php</exclude-pattern>
+    </rule>
 </ruleset>

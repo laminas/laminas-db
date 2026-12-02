@@ -2,6 +2,7 @@
 
 namespace LaminasIntegrationTest\Db\Adapter\Driver\Pdo\Mysql;
 
+use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\TableGateway\TableGateway;
 use PHPUnit\Framework\TestCase;
 
@@ -16,6 +17,9 @@ use function array_fill;
 class TableGatewayAndAdapterTest extends TestCase
 {
     use AdapterTrait;
+
+    /** @var Adapter|null */
+    protected $adapter;
 
     /**
      * @dataProvider connections
