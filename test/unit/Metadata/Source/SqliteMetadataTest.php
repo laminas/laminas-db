@@ -53,13 +53,13 @@ class SqliteMetadataTest extends TestCase
 
     public function testGetColumnNames()
     {
-        $columns = $this->metadata->getColumnNames(null, 'main');
+        $columns = $this->metadata->getColumnNames('', 'main');
         self::assertCount(0, $columns);
     }
 
     public function testGetConstraints()
     {
-        $constraints = $this->metadata->getConstraints(null, 'main');
+        $constraints = $this->metadata->getConstraints('', 'main');
         self::assertCount(0, $constraints);
         self::assertContainsOnlyInstancesOf(
             ConstraintObject::class,
@@ -73,8 +73,8 @@ class SqliteMetadataTest extends TestCase
     public function testGetConstraintKeys()
     {
         $keys = $this->metadata->getConstraintKeys(
-            null,
-            null,
+            '',
+            '',
             'main'
         );
         self::assertCount(0, $keys);
