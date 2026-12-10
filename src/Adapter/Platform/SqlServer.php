@@ -11,8 +11,13 @@ use Laminas\Db\Adapter\Exception\InvalidArgumentException;
 use function addcslashes;
 use function implode;
 use function in_array;
+use function preg_split;
 use function str_replace;
+use function strtolower;
 use function trigger_error;
+
+use const PREG_SPLIT_DELIM_CAPTURE;
+use const PREG_SPLIT_NO_EMPTY;
 
 class SqlServer extends AbstractPlatform
 {
@@ -23,8 +28,18 @@ class SqlServer extends AbstractPlatform
 
     /**
      * {@inheritDoc}
+     *
+     * T-SQL bracket-delimited identifiers escape a literal `]` by doubling it (`]]`),
+     * exactly as QUOTENAME() does; a `[` inside the brackets stays literal.
      */
-    protected $quoteIdentifierTo = '\\';
+    protected $quoteIdentifierTo = ']]';
+
+    /**
+     * {@inheritDoc}
+     *
+     * Keep `]` inside a fragment part so it can be doubled rather than treated as a delimiter.
+     */
+    protected $quoteIdentifierFragmentPattern = '/([^0-9,a-z,A-Z$_:\]])/i';
 
     /** @var resource|\PDO */
     protected $resource;
@@ -79,9 +94,59 @@ class SqlServer extends AbstractPlatform
     /**
      * {@inheritDoc}
      */
+    public function quoteIdentifier($identifier)
+    {
+        if (! $this->quoteIdentifiers) {
+            return $identifier;
+        }
+
+        return $this->quoteIdentifier[0]
+            . str_replace($this->quoteIdentifier[1], $this->quoteIdentifierTo, $identifier)
+            . $this->quoteIdentifier[1];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function quoteIdentifierChain($identifierChain)
     {
-        return '[' . implode('].[', (array) $identifierChain) . ']';
+        return '[' . implode('].[', (array) str_replace(']', ']]', $identifierChain)) . ']';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function quoteIdentifierInFragment($identifier, array $safeWords = [])
+    {
+        if (! $this->quoteIdentifiers) {
+            return $identifier;
+        }
+
+        $safeWordsInt = ['*' => true, ' ' => true, '.' => true, 'as' => true];
+
+        foreach ($safeWords as $sWord) {
+            $safeWordsInt[strtolower($sWord)] = true;
+        }
+
+        $parts = preg_split(
+            $this->quoteIdentifierFragmentPattern,
+            $identifier,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY
+        );
+
+        $identifier = '';
+
+        foreach ($parts as $part) {
+            // Only the closing delimiter needs doubling; `[` is literal inside T-SQL brackets.
+            $identifier .= isset($safeWordsInt[strtolower($part)])
+                ? $part
+                : $this->quoteIdentifier[0]
+                    . str_replace($this->quoteIdentifier[1], $this->quoteIdentifierTo, $part)
+                    . $this->quoteIdentifier[1];
+        }
+
+        return $identifier;
     }
 
     /**
