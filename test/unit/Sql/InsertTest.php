@@ -409,4 +409,58 @@ class InsertTest extends TestCase
             $replace->getSqlString(new TrustingSql92Platform())
         );
     }
+
+    /**
+     * @covers \Laminas\Db\Sql\Insert::values
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testValuesRejectsArrayValue(array $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $this->insert->values(['name' => 'alice', 'role' => $value]);
+    }
+
+    /**
+     * @covers \Laminas\Db\Sql\Insert::values
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testValuesRejectsArrayValueWhenMerging(array $value): void
+    {
+        $this->insert->values(['name' => 'alice']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $this->insert->values(['role' => $value], Insert::VALUES_MERGE);
+    }
+
+    /**
+     * @covers \Laminas\Db\Sql\Insert::__set
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testMagicSetRejectsArrayValue(array $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $this->insert->role = $value;
+    }
+
+    /**
+     * @covers \Laminas\Db\Sql\Insert::processInsert
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testGetSqlStringRejectsArrayValueAssignedBySubclass(array $value): void
+    {
+        $insert = new class ('users') extends Insert {
+            public function assignRole(array $value): void
+            {
+                $this->columns['role'] = $value;
+            }
+        };
+        $insert->assignRole($value);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $insert->getSqlString(new TrustingSql92Platform());
+    }
 }

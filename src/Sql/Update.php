@@ -12,6 +12,7 @@ use Laminas\Stdlib\PriorityList;
 
 use function array_key_exists;
 use function implode;
+use function is_array;
 use function is_numeric;
 use function is_scalar;
 use function is_string;
@@ -108,9 +109,25 @@ class Update extends AbstractPreparableSql
             if (! is_string($k)) {
                 throw new Exception\InvalidArgumentException('set() expects a string for the value key');
             }
+            $this->disallowArrayValue($k, $v);
             $this->set->insert($k, $v, $priority);
         }
         return $this;
+    }
+
+    /**
+     * @param string $column
+     * @param mixed $value
+     * @throws Exception\InvalidArgumentException
+     */
+    private function disallowArrayValue($column, $value): void
+    {
+        if (is_array($value)) {
+            throw new Exception\InvalidArgumentException(sprintf(
+                'Value for column "%s" must be a scalar, null, Expression or Select; array given',
+                $column
+            ));
+        }
     }
 
     /**
@@ -184,6 +201,8 @@ class Update extends AbstractPreparableSql
         $setSql = [];
         $i      = 0;
         foreach ($this->set as $column => $value) {
+            $this->disallowArrayValue($column, $value);
+
             $prefix  = $this->resolveColumnValue(
                 [
                     'column'       => $column,
