@@ -430,4 +430,34 @@ class UpdateTest extends TestCase
         $return = $this->update->join('baz', 'foo.fooId = baz.fooId', Join::JOIN_LEFT);
         self::assertSame($this->update, $return);
     }
+
+    /**
+     * @covers \Laminas\Db\Sql\Update::set
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testSetRejectsArrayValue(array $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $this->update->set(['name' => 'alice', 'role' => $value]);
+    }
+
+    /**
+     * @covers \Laminas\Db\Sql\Update::processSet
+     * @dataProvider \LaminasTest\Db\TestAsset\ArrayColumnValues::provide
+     */
+    public function testGetSqlStringRejectsArrayValueAssignedBySubclass(array $value): void
+    {
+        $update = new class ('users') extends Update {
+            public function assignRole(array $value): void
+            {
+                $this->set->insert('role', $value);
+            }
+        };
+        $update->assignRole($value);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Value for column "role" must be a scalar');
+        $update->getSqlString(new TrustingSql92Platform());
+    }
 }

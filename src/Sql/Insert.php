@@ -117,6 +117,8 @@ class Insert extends AbstractPreparableSql
             );
         }
 
+        $this->disallowArrayValues($values);
+
         if ($flag === self::VALUES_SET) {
             $this->columns = $this->isAssocativeArray($values)
                 ? $values
@@ -127,6 +129,22 @@ class Insert extends AbstractPreparableSql
             }
         }
         return $this;
+    }
+
+    /**
+     * @param array $values
+     * @throws Exception\InvalidArgumentException
+     */
+    private function disallowArrayValues(array $values): void
+    {
+        foreach ($values as $column => $value) {
+            if (is_array($value)) {
+                throw new Exception\InvalidArgumentException(sprintf(
+                    'Value for column "%s" must be a scalar, null, Expression or Select; array given',
+                    $column
+                ));
+            }
+        }
     }
 
     /**
@@ -179,6 +197,8 @@ class Insert extends AbstractPreparableSql
         if (! $this->columns) {
             throw new Exception\InvalidArgumentException('values or select should be present');
         }
+
+        $this->disallowArrayValues($this->columns);
 
         $columns = [];
         $values  = [];
@@ -240,9 +260,12 @@ class Insert extends AbstractPreparableSql
      * @param  string $name
      * @param  mixed $value
      * @return $this Provides a fluent interface
+     * @throws Exception\InvalidArgumentException
      */
     public function __set($name, $value)
     {
+        $this->disallowArrayValues([$name => $value]);
+
         $this->columns[$name] = $value;
         return $this;
     }
