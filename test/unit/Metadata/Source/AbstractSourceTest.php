@@ -25,7 +25,6 @@ class AbstractSourceTest extends TestCase
     public function testGetConstraintKeys()
     {
         $refProp = new ReflectionProperty($this->abstractSourceMock, 'data');
-        $refProp->setAccessible(true);
 
         // internal data
         $data = [

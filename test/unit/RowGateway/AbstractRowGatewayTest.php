@@ -193,7 +193,6 @@ class AbstractRowGatewayTest extends TestCase
 
         $refRowGateway     = new ReflectionObject($this->rowGateway);
         $refRowGatewayProp = $refRowGateway->getProperty('primaryKeyData');
-        $refRowGatewayProp->setAccessible(true);
 
         $this->rowGateway->populate(['one' => 'foo', 'two' => 'bar']);
 
@@ -315,7 +314,6 @@ class AbstractRowGatewayTest extends TestCase
         $refRowGateway = new ReflectionObject($this->rowGateway);
         foreach ($properties as $rgPropertyName => $rgPropertyValue) {
             $refRowGatewayProp = $refRowGateway->getProperty($rgPropertyName);
-            $refRowGatewayProp->setAccessible(true);
             $refRowGatewayProp->setValue($this->rowGateway, $rgPropertyValue);
         }
     }

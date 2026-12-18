@@ -95,7 +95,6 @@ class AbstractTableGatewayTest extends TestCase
         );
         $tgReflection = new ReflectionClass(AbstractTableGateway::class);
         foreach ($tgReflection->getProperties() as $tgPropReflection) {
-            $tgPropReflection->setAccessible(true);
             switch ($tgPropReflection->getName()) {
                 case 'table':
                     $tgPropReflection->setValue($this->table, 'foo');
@@ -381,7 +380,6 @@ class AbstractTableGatewayTest extends TestCase
 
         $tgReflection = new ReflectionClass(AbstractTableGateway::class);
         foreach ($tgReflection->getProperties() as $tgPropReflection) {
-            $tgPropReflection->setAccessible(true);
             switch ($tgPropReflection->getName()) {
                 case 'table':
                     $tgPropReflection->setValue($stub, 'foo');

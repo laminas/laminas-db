@@ -108,8 +108,6 @@ class ConnectionTest extends TestCase
             'getConnectionString'
         );
 
-        $getConnectionString->setAccessible(true);
-
         self::assertEquals(
             'host=localhost user=test password=test123! dbname=test',
             $getConnectionString->invoke($this->connection)
