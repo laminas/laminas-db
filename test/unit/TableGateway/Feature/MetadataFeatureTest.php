@@ -55,8 +55,7 @@ class MetadataFeatureTest extends TestCase
         $feature->setTableGateway($tableGatewayMock);
         $feature->postInitialize();
 
-        $r = new ReflectionProperty(MetadataFeature::class, 'sharedData');
-        $r->setAccessible(true);
+        $r          = new ReflectionProperty(MetadataFeature::class, 'sharedData');
         $sharedData = $r->getValue($feature);
 
         self::assertTrue(
@@ -86,8 +85,7 @@ class MetadataFeatureTest extends TestCase
         $feature->setTableGateway($tableGatewayMock);
         $feature->postInitialize();
 
-        $r = new ReflectionProperty(MetadataFeature::class, 'sharedData');
-        $r->setAccessible(true);
+        $r          = new ReflectionProperty(MetadataFeature::class, 'sharedData');
         $sharedData = $r->getValue($feature);
 
         self::assertTrue(

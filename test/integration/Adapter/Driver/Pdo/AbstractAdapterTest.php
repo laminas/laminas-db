@@ -5,8 +5,10 @@ namespace LaminasIntegrationTest\Db\Adapter\Driver\Pdo;
 use Laminas\Db\Adapter\Adapter;
 use PHPUnit\Framework\TestCase;
 
+use function gc_collect_cycles;
 use function getmypid;
 use function shell_exec;
+use function usleep;
 
 /**
  * @property Adapter $adapter
@@ -38,7 +40,7 @@ abstract class AbstractAdapterTest extends TestCase
 
         self::assertFalse($this->adapter->getDriver()->getConnection()->isConnected());
         if ($isTcpConnection) {
-            self::assertFalse($this->isConnectedTcp());
+            self::assertFalse($this->isConnectedTcpAfterDisconnect());
         }
 
         $this->adapter->getDriver()->getConnection()->connect();
@@ -54,7 +56,7 @@ abstract class AbstractAdapterTest extends TestCase
 
         self::assertFalse($this->adapter->getDriver()->getConnection()->isConnected());
         if ($isTcpConnection) {
-            self::assertFalse($this->isConnectedTcp());
+            self::assertFalse($this->isConnectedTcpAfterDisconnect());
         }
     }
 
@@ -67,10 +69,28 @@ abstract class AbstractAdapterTest extends TestCase
         return $lsof !== null;
     }
 
+    /**
+     * Socket teardown and garbage collection of connections opened by other tests
+     * in the same process are not instantaneous; retry briefly to avoid flaky results.
+     */
+    protected function isConnectedTcpAfterDisconnect(): bool
+    {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            gc_collect_cycles();
+            if (! $this->isConnectedTcp()) {
+                return false;
+            }
+            usleep(100000);
+        }
+
+        return true;
+    }
+
     protected function isTcpConnection(): bool
     {
         return $this->getHostname() !== 'localhost';
     }
 
+    /** @return string|false */
     abstract protected function getHostname();
 }

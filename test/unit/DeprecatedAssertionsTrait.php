@@ -17,7 +17,6 @@ trait DeprecatedAssertionsTrait
         string $message = ''
     ): void {
         $r = new ReflectionProperty($instance, $attribute);
-        $r->setAccessible(true);
         Assert::assertEquals($expected, $r->getValue($instance), $message);
     }
 
@@ -27,7 +26,6 @@ trait DeprecatedAssertionsTrait
     public function readAttribute(object $instance, string $attribute)
     {
         $r = new ReflectionProperty($instance, $attribute);
-        $r->setAccessible(true);
         return $r->getValue($instance);
     }
 }

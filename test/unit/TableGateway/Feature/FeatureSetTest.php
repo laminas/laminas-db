@@ -166,7 +166,6 @@ class FeatureSetTest extends TestCase
 
         $reflectionClass    = new ReflectionClass(AbstractTableGateway::class);
         $reflectionProperty = $reflectionClass->getProperty('adapter');
-        $reflectionProperty->setAccessible(true);
         $reflectionProperty->setValue($tableGatewayMock, $adapterMock);
 
         $feature = new SequenceFeature('id', 'table_sequence');
